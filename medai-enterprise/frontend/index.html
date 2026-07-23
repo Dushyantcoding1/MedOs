@@ -1,0 +1,1534 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedAI Enterprise — Next-Gen AI Hospital Operating System</title>
+    <meta name="description" content="Multi-tenant Enterprise Hospital Operating System with AI Triage, RAG Clinical Assistant, Deep Learning DICOM Vision, Multi-Agent Specialist Consultation, and Full Simulation Engine.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            /* Dark Command Center Theme (Default) */
+            --bg-main: #070a12;
+            --bg-card: rgba(15, 23, 42, 0.82);
+            --bg-card-hover: rgba(30, 41, 59, 0.9);
+            --bg-header: rgba(10, 15, 29, 0.94);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --border-highlight: rgba(56, 189, 248, 0.4);
+            
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            
+            --accent-cyan: #06b6d4;
+            --accent-sky: #38bdf8;
+            --accent-indigo: #6366f1;
+            --accent-teal: #14b8a6;
+            --accent-emerald: #10b981;
+            --accent-amber: #f59e0b;
+            --accent-rose: #f43f5e;
+            --accent-purple: #a855f7;
+            
+            --shadow-glow: 0 20px 50px rgba(6, 182, 212, 0.15);
+            --shadow-card: 0 16px 36px rgba(0, 0, 0, 0.4);
+            --glass-blur: blur(20px);
+            --radius-sm: 8px;
+            --radius-md: 14px;
+            --radius-lg: 20px;
+            --radius-xl: 28px;
+        }
+
+        [data-theme="light"] {
+            --bg-main: #f1f5f9;
+            --bg-card: rgba(255, 255, 255, 0.94);
+            --bg-card-hover: rgba(248, 250, 252, 1);
+            --bg-header: rgba(255, 255, 255, 0.96);
+            --border-color: rgba(203, 213, 225, 0.8);
+            --border-highlight: rgba(14, 165, 233, 0.45);
+            
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #94a3b8;
+            
+            --shadow-glow: 0 20px 40px rgba(14, 165, 233, 0.1);
+            --shadow-card: 0 10px 25px rgba(15, 23, 42, 0.08);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif; }
+        body { background: var(--bg-main); color: var(--text-primary); min-height: 100vh; overflow-x: hidden; transition: background 0.3s ease, color 0.3s ease; }
+        
+        /* Background Mesh Glows */
+        .bg-glow-1 { position: fixed; top: -10%; left: 15%; width: 550px; height: 550px; background: radial-gradient(circle, rgba(6, 182, 212, 0.15), transparent 70%); pointer-events: none; z-index: 0; filter: blur(70px); }
+        .bg-glow-2 { position: fixed; bottom: -10%; right: 10%; width: 650px; height: 650px; background: radial-gradient(circle, rgba(99, 102, 241, 0.14), transparent 70%); pointer-events: none; z-index: 0; filter: blur(80px); }
+
+        /* Top Command Header */
+        header { position: sticky; top: 0; z-index: 200; background: var(--bg-header); backdrop-filter: var(--glass-blur); border-bottom: 1px solid var(--border-color); }
+        
+        .header-top { display: flex; align-items: center; justify-content: space-between; padding: 12px 28px; gap: 20px; flex-wrap: wrap; }
+        
+        .brand-container { display: flex; align-items: center; gap: 14px; text-decoration: none; cursor: pointer; }
+        .brand-logo { width: 44px; height: 44px; border-radius: var(--radius-md); background: linear-gradient(135deg, var(--accent-cyan), var(--accent-indigo)); display: grid; place-items: center; color: white; font-weight: 800; font-family: 'Outfit', sans-serif; font-size: 22px; box-shadow: var(--shadow-glow); }
+        .brand-title { font-family: 'Outfit', sans-serif; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; background: linear-gradient(135deg, var(--text-primary), var(--accent-sky)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .brand-badge { background: rgba(6, 182, 212, 0.15); color: var(--accent-cyan); font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; border: 1px solid rgba(6, 182, 212, 0.3); text-transform: uppercase; letter-spacing: 0.05em; }
+
+        /* Tenant Switcher & Role Selector */
+        .header-controls { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+        
+        .tenant-selector-box, .role-switcher-box { position: relative; display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); padding: 6px 14px; border-radius: var(--radius-md); transition: all 0.2s ease; cursor: pointer; }
+        .tenant-selector-box:hover, .role-switcher-box:hover { border-color: var(--border-highlight); background: rgba(255,255,255,0.08); }
+        
+        .role-avatar { width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, var(--accent-teal), var(--accent-indigo)); display: grid; place-items: center; font-weight: 700; color: white; font-size: 13px; }
+        .role-meta { text-align: left; }
+        .role-name { font-size: 13px; font-weight: 700; color: var(--text-primary); }
+        .role-title { font-size: 11px; color: var(--text-secondary); }
+
+        .dropdown-menu { position: absolute; top: calc(100% + 8px); right: 0; width: 320px; background: var(--bg-card); border: 1px solid var(--border-highlight); backdrop-filter: var(--glass-blur); border-radius: var(--radius-md); box-shadow: var(--shadow-card); padding: 10px; display: none; flex-direction: column; gap: 6px; z-index: 300; }
+        .dropdown-menu.show { display: flex; animation: slideDown 0.2s ease forwards; }
+
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+
+        .option-btn { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: var(--radius-sm); border: none; background: transparent; color: var(--text-primary); text-align: left; cursor: pointer; transition: background 0.2s; }
+        .option-btn:hover { background: rgba(6, 182, 212, 0.12); color: var(--accent-sky); }
+        .option-btn.active { background: linear-gradient(135deg, rgba(6,182,212,0.2), rgba(99,102,241,0.2)); border: 1px solid var(--border-highlight); }
+
+        /* Simulation Control Banner Bar */
+        .simulation-bar { background: linear-gradient(90deg, rgba(6,182,212,0.18), rgba(99,102,241,0.18), rgba(16,185,129,0.18)); border-top: 1px solid var(--border-highlight); border-bottom: 1px solid var(--border-color); padding: 10px 28px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+        
+        .sim-title-group { display: flex; align-items: center; gap: 10px; }
+        .sim-pulse { width: 10px; height: 10px; border-radius: 50%; background: var(--accent-emerald); box-shadow: 0 0 12px var(--accent-emerald); animation: pulse 1.8s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.3; transform: scale(0.8); } }
+
+        .sim-steps-container { display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+        .sim-step-pill { padding: 5px 12px; border-radius: 999px; font-size: 11px; font-weight: 700; background: rgba(0,0,0,0.3); border: 1px solid var(--border-color); color: var(--text-secondary); cursor: pointer; transition: all 0.2s; white-space: nowrap; }
+        .sim-step-pill:hover { border-color: var(--accent-sky); color: var(--text-primary); }
+        .sim-step-pill.active { background: linear-gradient(135deg, var(--accent-cyan), var(--accent-indigo)); color: white; border-color: transparent; box-shadow: 0 0 14px rgba(6,182,212,0.4); }
+        .sim-step-pill.completed { background: rgba(16,185,129,0.2); border-color: rgba(16,185,129,0.4); color: var(--accent-emerald); }
+
+        .sim-controls { display: flex; align-items: center; gap: 8px; }
+
+        /* Navigation Tabs Bar */
+        nav.portal-nav { display: flex; align-items: center; gap: 8px; padding: 10px 28px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--border-color); background: rgba(0,0,0,0.15); }
+        nav.portal-nav::-webkit-scrollbar { display: none; }
+        
+        .nav-item-btn { padding: 9px 18px; border-radius: var(--radius-md); border: 1px solid transparent; background: transparent; color: var(--text-secondary); font-weight: 600; font-size: 13px; cursor: pointer; white-space: nowrap; transition: all 0.2s ease; display: flex; align-items: center; gap: 8px; }
+        .nav-item-btn:hover { color: var(--text-primary); background: rgba(255,255,255,0.05); }
+        .nav-item-btn.active { color: var(--text-primary); background: linear-gradient(135deg, rgba(6, 182, 212, 0.2), rgba(99, 102, 241, 0.2)); border-color: var(--border-highlight); font-weight: 700; box-shadow: 0 4px 14px rgba(0,0,0,0.2); }
+
+        /* Main Content Workspace Layout */
+        main.workspace-container { max-width: 1440px; margin: 0 auto; padding: 24px; position: relative; z-index: 10; min-height: calc(100vh - 200px); }
+
+        .portal-section { display: none; animation: pageFadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .portal-section.active { display: block; }
+
+        @keyframes pageFadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* UI Card Elements */
+        .card-panel { background: var(--bg-card); border: 1px solid var(--border-color); backdrop-filter: var(--glass-blur); border-radius: var(--radius-lg); padding: 22px; box-shadow: var(--shadow-card); transition: border-color 0.2s, box-shadow 0.2s; position: relative; overflow: hidden; }
+        .card-panel:hover { border-color: rgba(255,255,255,0.14); }
+        
+        .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; flex-wrap: wrap; gap: 12px; }
+        .card-title { font-family: 'Outfit', sans-serif; font-size: 18px; font-weight: 700; color: var(--text-primary); display: flex; align-items: center; gap: 10px; }
+        .card-subtitle { font-size: 13px; color: var(--text-secondary); margin-top: 4px; line-height: 1.5; }
+
+        /* Grid Layout Utilities */
+        .grid-12 { display: grid; grid-template-columns: repeat(12, 1fr); gap: 20px; }
+        .col-3 { grid-column: span 3; }
+        .col-4 { grid-column: span 4; }
+        .col-5 { grid-column: span 5; }
+        .col-6 { grid-column: span 6; }
+        .col-7 { grid-column: span 7; }
+        .col-8 { grid-column: span 8; }
+        .col-12 { grid-column: span 12; }
+
+        @media (max-width: 1024px) {
+            .col-3, .col-4, .col-5, .col-6, .col-7, .col-8 { grid-column: span 12; }
+            .header-top { padding: 10px 16px; }
+            .simulation-bar { padding: 8px 16px; }
+            nav.portal-nav { padding: 8px 16px; }
+            main.workspace-container { padding: 16px; }
+        }
+
+        /* Buttons & Actions */
+        .btn { padding: 9px 16px; border-radius: var(--radius-md); border: none; font-weight: 700; font-size: 13px; cursor: pointer; transition: all 0.2s ease; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; }
+        .btn-primary { background: linear-gradient(135deg, var(--accent-cyan), var(--accent-indigo)); color: white; box-shadow: 0 8px 24px rgba(6, 182, 212, 0.25); }
+        .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 12px 30px rgba(6, 182, 212, 0.35); }
+        .btn-secondary { background: rgba(255,255,255,0.06); color: var(--text-primary); border: 1px solid var(--border-color); }
+        .btn-secondary:hover { background: rgba(255,255,255,0.12); border-color: var(--border-highlight); }
+        .btn-success { background: linear-gradient(135deg, var(--accent-emerald), var(--accent-teal)); color: white; box-shadow: 0 8px 20px rgba(16,185,129,0.25); }
+        .btn-success:hover { transform: translateY(-1px); }
+        .btn-warning { background: linear-gradient(135deg, var(--accent-amber), #d97706); color: white; }
+        .btn-danger { background: linear-gradient(135deg, var(--accent-rose), #e11d48); color: white; }
+        
+        .btn-ai { background: linear-gradient(135deg, rgba(6, 182, 212, 0.2), rgba(99, 102, 241, 0.2)); color: var(--accent-sky); border: 1px solid var(--border-highlight); font-weight: 700; }
+        .btn-ai:hover { background: linear-gradient(135deg, rgba(6, 182, 212, 0.35), rgba(99, 102, 241, 0.35)); color: white; transform: translateY(-1px); }
+
+        .btn-lg { padding: 14px 24px; font-size: 15px; border-radius: var(--radius-lg); }
+
+        /* Contextual AI Action Pills */
+        .ai-actions-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+        .ai-pill { padding: 6px 12px; border-radius: 999px; background: rgba(6, 182, 212, 0.12); border: 1px solid rgba(6, 182, 212, 0.28); color: var(--accent-sky); font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px; }
+        .ai-pill:hover { background: rgba(6, 182, 212, 0.25); border-color: var(--accent-sky); color: white; transform: translateY(-1px); }
+
+        /* Badges & Status */
+        .badge { padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; display: inline-flex; align-items: center; gap: 6px; }
+        .badge-critical { background: rgba(244, 63, 94, 0.18); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.35); }
+        .badge-urgent { background: rgba(245, 158, 11, 0.18); color: #fde047; border: 1px solid rgba(245, 158, 11, 0.35); }
+        .badge-stable { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35); }
+        .badge-info { background: rgba(56, 189, 248, 0.15); color: var(--accent-sky); border: 1px solid rgba(56, 189, 248, 0.3); }
+
+        /* Tables & Lists */
+        .table-responsive { width: 100%; overflow-x: auto; margin-top: 10px; }
+        table.med-table { width: 100%; border-collapse: separate; border-spacing: 0 6px; text-align: left; }
+        table.med-table th { padding: 10px 14px; color: var(--text-muted); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; border-bottom: 1px solid var(--border-color); }
+        table.med-table td { padding: 12px 14px; background: rgba(255,255,255,0.02); border-top: 1px solid var(--border-color); border-bottom: 1px solid var(--border-color); font-size: 13px; color: var(--text-primary); }
+        table.med-table tr td:first-child { border-top-left-radius: var(--radius-sm); border-bottom-left-radius: var(--radius-sm); border-left: 1px solid var(--border-color); }
+        table.med-table tr td:last-child { border-top-right-radius: var(--radius-sm); border-bottom-right-radius: var(--radius-sm); border-right: 1px solid var(--border-color); }
+        table.med-table tr:hover td { background: rgba(255,255,255,0.06); }
+
+        /* Forms & Inputs */
+        .form-group { margin-bottom: 16px; }
+        .form-label { display: block; font-size: 12px; font-weight: 700; color: var(--text-secondary); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.04em; }
+        .form-input, .form-select, .form-textarea { width: 100%; padding: 10px 14px; border-radius: var(--radius-md); border: 1px solid var(--border-color); background: rgba(0, 0, 0, 0.28); color: var(--text-primary); font-size: 13px; outline: none; transition: border-color 0.2s; }
+        .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--border-highlight); box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.15); }
+        .form-textarea { min-height: 90px; resize: vertical; }
+
+        /* Live Vitals Monitor Styles */
+        .vitals-meter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; margin-top: 12px; }
+        .vital-box { background: rgba(0,0,0,0.35); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 14px; text-align: center; }
+        .vital-value { font-size: 26px; font-weight: 800; font-family: 'Outfit', sans-serif; margin: 4px 0; color: var(--accent-sky); }
+        .vital-label { font-size: 11px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em; }
+
+        /* Modals & Overlay */
+        .modal-overlay { position: fixed; inset: 0; background: rgba(3, 7, 18, 0.85); backdrop-filter: blur(12px); z-index: 500; display: none; place-items: center; padding: 20px; }
+        .modal-overlay.active { display: grid; animation: fadeIn 0.2s ease; }
+        
+        .modal-window { width: min(100%, 720px); background: var(--bg-card); border: 1px solid var(--border-highlight); border-radius: var(--radius-xl); box-shadow: var(--shadow-card); padding: 28px; max-height: 90vh; overflow-y: auto; position: relative; }
+        .modal-close-btn { position: absolute; top: 20px; right: 20px; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border-color); background: rgba(255,255,255,0.05); color: var(--text-secondary); cursor: pointer; display: grid; place-items: center; font-size: 18px; }
+        .modal-close-btn:hover { color: var(--text-primary); background: rgba(255,255,255,0.15); }
+
+        .ai-result-content { background: rgba(0,0,0,0.3); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 18px; margin-top: 14px; font-size: 13.5px; line-height: 1.6; color: var(--text-primary); }
+
+        /* DICOM Canvas */
+        .scan-canvas-wrapper { position: relative; border-radius: var(--radius-md); overflow: hidden; background: #000; display: grid; place-items: center; border: 1px solid var(--border-color); min-height: 300px; }
+        canvas.scan-canvas { max-width: 100%; height: 300px; display: block; }
+        
+        /* Thermal Token Ticket Layout */
+        .token-ticket { background: #ffffff; color: #0f172a; padding: 24px; border-radius: var(--radius-md); text-align: center; font-family: 'Plus Jakarta Sans', sans-serif; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+        .token-number { font-size: 48px; font-weight: 900; font-family: 'Outfit', sans-serif; color: #0284c7; margin: 8px 0; }
+        .token-barcode { height: 36px; background: repeating-linear-gradient(90deg, #0f172a, #0f172a 3px, #ffffff 3px, #ffffff 7px); margin: 14px auto; width: 80%; }
+        
+        /* Patient Journey Stepper Callout Box */
+        .journey-callout { background: linear-gradient(135deg, rgba(6,182,212,0.15), rgba(99,102,241,0.15)); border: 1px solid var(--border-highlight); border-radius: var(--radius-md); padding: 14px 18px; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; }
+        .journey-step-tag { font-family: 'Outfit', sans-serif; font-size: 14px; font-weight: 800; color: var(--accent-sky); text-transform: uppercase; letter-spacing: 0.05em; }
+    </style>
+</head>
+<body>
+
+    <div class="bg-glow-1"></div>
+    <div class="bg-glow-2"></div>
+
+    <!-- Header & Command Center Bar -->
+    <header>
+        <div class="header-top">
+            <div class="brand-container" onclick="switchRole('doctor')">
+                <div class="brand-logo">M</div>
+                <div>
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <span class="brand-title">MedAI Enterprise</span>
+                        <span class="brand-badge">Multi-Tenant Hospital OS</span>
+                    </div>
+                    <div style="font-size:11px; color:var(--text-secondary); margin-top:2px;" id="header-tenant-label">Apollo Hospital (hospital_001) • Data Isolated</div>
+                </div>
+            </div>
+
+            <div class="header-controls">
+                <!-- Tenant Switcher Dropdown -->
+                <div class="tenant-selector-box" onclick="toggleTenantDropdown(event)">
+                    <span style="font-size:16px;">🏥</span>
+                    <div>
+                        <div class="role-name" id="current-tenant-name">Apollo Hospital</div>
+                        <div class="role-title">Multi-Tenant Active</div>
+                    </div>
+                    <span style="font-size:10px; color:var(--text-muted);">▼</span>
+
+                    <div class="dropdown-menu" id="tenant-dropdown">
+                        <div style="font-size:11px; font-weight:700; color:var(--text-muted); text-transform:uppercase; padding:4px 8px;">Select Hospital Tenant</div>
+                        <button class="option-btn active" onclick="switchTenant('apollo')">
+                            <span>🏥</span>
+                            <div>
+                                <div style="font-weight:700;">Apollo Hospital</div>
+                                <div style="font-size:11px; color:var(--text-secondary);">12,456 Patients • Dr. Sharma (Admin)</div>
+                            </div>
+                        </button>
+                        <button class="option-btn" onclick="switchTenant('fortis')">
+                            <span>🏥</span>
+                            <div>
+                                <div style="font-weight:700;">Fortis Hospital</div>
+                                <div style="font-size:11px; color:var(--text-secondary);">8,234 Patients • Dr. Patel (Admin)</div>
+                            </div>
+                        </button>
+                        <button class="option-btn" onclick="switchTenant('max')">
+                            <span>🏥</span>
+                            <div>
+                                <div style="font-weight:700;">Max Healthcare</div>
+                                <div style="font-size:11px; color:var(--text-secondary);">4,567 Patients • Dr. Singh (Admin)</div>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Persona / Role Switcher -->
+                <div class="role-switcher-box" onclick="toggleRoleDropdown(event)">
+                    <div class="role-avatar" id="current-role-avatar">DR</div>
+                    <div class="role-meta">
+                        <div class="role-name" id="current-role-name">Dr. Mehta</div>
+                        <div class="role-title" id="current-role-title">Cardiologist • Doctor Portal</div>
+                    </div>
+                    <span style="font-size:10px; color:var(--text-muted);">▼</span>
+
+                    <div class="dropdown-menu" id="role-dropdown">
+                        <div style="font-size:11px; font-weight:700; color:var(--text-muted); text-transform:uppercase; padding:4px 8px;">Switch Portal View Persona</div>
+                        <button class="option-btn" onclick="switchRole('superadmin')">
+                            <span style="font-size:18px;">🌐</span>
+                            <div>
+                                <div style="font-weight:700;">Super Admin (YOU)</div>
+                                <div style="font-size:11px; color:var(--text-secondary);">All Hospitals, Subscription & Data Isolation</div>
+                            </div>
+                        </button>
+                        <button class="option-btn" onclick="switchRole('admin')">
+                            <span style="font-size:18px;">🛡️</span>
+                            <div>
+                                <div style="font-weight:700;">Hospital Admin</div>
+                                <div style="font-size:11px; color:var(--text-secondary);">Apollo KPI Dashboard, Staff & Revenue</div>
+                            </div>
+                        </button>
+                        <button class="option-btn" onclick="switchRole('receptionist')">
+                            <span style="font-size:18px;">🛎️</span>
+                            <div>
+                                <div style="font-weight:700;">Receptionist Portal</div>
+                                <div style="font-size:11px; color:var(--text-secondary);">Check-In, AI Triage & Token Printing</div>
+                            </div>
+                        </button>
+                        <button class="option-btn" onclick="switchRole('nurse')">
+                            <span style="font-size:18px;">💊</span>
+                            <div>
+                                <div style="font-weight:700;">Nurse Portal</div>
+                                <div style="font-size:11px; color:var(--text-secondary);">Vitals, AI Risk Score & MAR Schedule</div>
+                            </div>
+                        </button>
+                        <button class="option-btn active" onclick="switchRole('doctor')">
+                            <span style="font-size:18px;">🩺</span>
+                            <div>
+                                <div style="font-weight:700;">Doctor Portal (Dr. Mehta)</div>
+                                <div style="font-size:11px; color:var(--text-secondary);">Consultation, AI SOAP, RAG & Scans</div>
+                            </div>
+                        </button>
+                        <button class="option-btn" onclick="switchRole('lab')">
+                            <span style="font-size:18px;">🧪</span>
+                            <div>
+                                <div style="font-weight:700;">Lab Technician Portal</div>
+                                <div style="font-size:11px; color:var(--text-secondary);">Specimens, AI Pre-Analysis & Panic Alerts</div>
+                            </div>
+                        </button>
+                        <button class="option-btn" onclick="switchRole('pharmacy')">
+                            <span style="font-size:18px;">💊</span>
+                            <div>
+                                <div style="font-weight:700;">Pharmacy Portal</div>
+                                <div style="font-size:11px; color:var(--text-secondary);">Prescriptions & Knowledge Graph Drug Check</div>
+                            </div>
+                        </button>
+                        <button class="option-btn" onclick="switchRole('patient')">
+                            <span style="font-size:18px;">👤</span>
+                            <div>
+                                <div style="font-weight:700;">Patient Portal (Suresh Kumar)</div>
+                                <div style="font-size:11px; color:var(--text-secondary);">Health Companion, Simple Reports & Bills</div>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Theme Switcher -->
+                <button class="btn btn-secondary" onclick="toggleTheme()" id="theme-btn" style="padding:8px 12px;" title="Toggle Theme">🌙</button>
+                <button class="btn btn-danger" onclick="triggerPanicAlert('Global System Test')" style="padding:8px 12px;">🚨 SOS</button>
+            </div>
+        </div>
+
+        <!-- Automated Live Simulation Controller Bar -->
+        <div class="simulation-bar">
+            <div class="sim-title-group">
+                <span class="sim-pulse"></span>
+                <div>
+                    <div style="font-size:12px; font-weight:800; color:var(--accent-sky); text-transform:uppercase;">Interactive Patient Journey Simulator:</div>
+                    <div style="font-size:11px; color:var(--text-secondary);" id="sim-current-text">Suresh Kumar (Apollo Hospital) • Step 1: Reception Arrival</div>
+                </div>
+            </div>
+
+            <!-- Steps Stepper Indicator -->
+            <div class="sim-steps-container">
+                <button class="sim-step-pill active" onclick="jumpToSimStep(1)">Step 1: Reception</button>
+                <button class="sim-step-pill" onclick="jumpToSimStep(2)">Step 2: Nurse Vitals</button>
+                <button class="sim-step-pill" onclick="jumpToSimStep(3)">Step 3: Consultation</button>
+                <button class="sim-step-pill" onclick="jumpToSimStep(4)">Step 4: Laboratory</button>
+                <button class="sim-step-pill" onclick="jumpToSimStep(5)">Step 5: Radiology</button>
+                <button class="sim-step-pill" onclick="jumpToSimStep(6)">Step 6: Pharmacy</button>
+                <button class="sim-step-pill" onclick="jumpToSimStep(7)">Step 7: Billing</button>
+                <button class="sim-step-pill" onclick="jumpToSimStep(8)">Step 8: Discharge</button>
+            </div>
+
+            <!-- Play / Step Buttons -->
+            <div class="sim-controls">
+                <button class="btn btn-primary" id="sim-play-btn" onclick="toggleAutoSimulation()">▶ Play Journey</button>
+                <button class="btn btn-secondary" onclick="stepSimNext()">Next ➔</button>
+                <button class="btn btn-secondary" onclick="resetSimJourney()">🔄 Reset</button>
+            </div>
+        </div>
+
+        <!-- Natural Language Portal Navigation Tabs -->
+        <nav class="portal-nav" id="portal-nav-bar">
+            <!-- Nav buttons dynamically injected based on selected role -->
+        </nav>
+    </header>
+
+    <!-- Main Command Workspace -->
+    <main class="workspace-container">
+
+        <!-- ========================================================================= -->
+        <!-- 0. SUPER ADMIN PORTAL (MULTI-TENANT HIERARCHY LAYER 1) -->
+        <!-- ========================================================================= -->
+        <div id="superadmin-portal" class="portal-root" style="display:none;">
+            <section id="super-sec-overview" class="portal-section active">
+                <div class="journey-callout">
+                    <div>
+                        <div class="journey-step-tag">🌐 Super Admin Control Center (Layer 1)</div>
+                        <div style="font-size:12px; color:var(--text-secondary); margin-top:2px;">You are running the MedAI Enterprise Platform across multiple hospital tenants. Strict data isolation enforced.</div>
+                    </div>
+                    <button class="btn btn-primary" onclick="openNewHospitalModal()">➕ Add New Hospital</button>
+                </div>
+
+                <div class="grid-12">
+                    <div class="col-4">
+                        <div class="card-panel" style="border-color:var(--accent-sky);">
+                            <div style="display:flex; justify-content:space-between; align-items:center;">
+                                <div style="font-weight:800; font-size:18px;">🏥 Apollo Hospital</div>
+                                <span class="badge badge-info">Tenant #hospital_001</span>
+                            </div>
+                            <div style="margin-top:10px; font-size:13px; color:var(--text-secondary);">Admin: <strong>Dr. Sharma</strong> (admin@apollo.com)</div>
+                            <div style="margin-top:4px; font-size:13px; color:var(--text-secondary);">Plan: <strong style="color:var(--accent-emerald);">Enterprise Tier</strong></div>
+                            <hr style="border-color:var(--border-color); margin:12px 0;">
+                            <div style="display:flex; justify-content:space-between; font-size:13px;">
+                                <span>Active Patients: <strong>12,456</strong></span>
+                                <span style="color:var(--accent-emerald);">Data Shield: Active ✓</span>
+                            </div>
+                            <button class="btn btn-secondary" style="width:100%; margin-top:14px; justify-content:center;" onclick="switchTenant('apollo'); switchRole('admin');">Inspect Apollo Command</button>
+                        </div>
+                    </div>
+
+                    <div class="col-4">
+                        <div class="card-panel">
+                            <div style="display:flex; justify-content:space-between; align-items:center;">
+                                <div style="font-weight:800; font-size:18px;">🏥 Fortis Hospital</div>
+                                <span class="badge badge-info">Tenant #hospital_002</span>
+                            </div>
+                            <div style="margin-top:10px; font-size:13px; color:var(--text-secondary);">Admin: <strong>Dr. Patel</strong> (admin@fortis.com)</div>
+                            <div style="margin-top:4px; font-size:13px; color:var(--text-secondary);">Plan: <strong style="color:var(--accent-sky);">Pro Tier</strong></div>
+                            <hr style="border-color:var(--border-color); margin:12px 0;">
+                            <div style="display:flex; justify-content:space-between; font-size:13px;">
+                                <span>Active Patients: <strong>8,234</strong></span>
+                                <span style="color:var(--accent-emerald);">Data Shield: Active ✓</span>
+                            </div>
+                            <button class="btn btn-secondary" style="width:100%; margin-top:14px; justify-content:center;" onclick="switchTenant('fortis'); switchRole('admin');">Inspect Fortis Command</button>
+                        </div>
+                    </div>
+
+                    <div class="col-4">
+                        <div class="card-panel">
+                            <div style="display:flex; justify-content:space-between; align-items:center;">
+                                <div style="font-weight:800; font-size:18px;">🏥 Max Healthcare</div>
+                                <span class="badge badge-info">Tenant #hospital_003</span>
+                            </div>
+                            <div style="margin-top:10px; font-size:13px; color:var(--text-secondary);">Admin: <strong>Dr. Singh</strong> (admin@max.com)</div>
+                            <div style="margin-top:4px; font-size:13px; color:var(--text-secondary);">Plan: <strong style="color:var(--accent-amber);">Basic Tier</strong></div>
+                            <hr style="border-color:var(--border-color); margin:12px 0;">
+                            <div style="display:flex; justify-content:space-between; font-size:13px;">
+                                <span>Active Patients: <strong>4,567</strong></span>
+                                <span style="color:var(--accent-emerald);">Data Shield: Active ✓</span>
+                            </div>
+                            <button class="btn btn-secondary" style="width:100%; margin-top:14px; justify-content:center;" onclick="switchTenant('max'); switchRole('admin');">Inspect Max Command</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- ========================================================================= -->
+        <!-- 1. HOSPITAL ADMIN PORTAL (LAYER 2) -->
+        <!-- ========================================================================= -->
+        <div id="admin-portal" class="portal-root" style="display:none;">
+            <section id="admin-sec-analytics" class="portal-section active">
+                <div class="journey-callout">
+                    <div>
+                        <div class="journey-step-tag">🏥 Hospital Admin Command (Layer 2)</div>
+                        <div style="font-size:12px; color:var(--text-secondary); margin-top:2px;">Viewing ONLY <span id="admin-hospital-name-text">Apollo Hospital</span> operational metrics and staff allocations.</div>
+                    </div>
+                </div>
+
+                <!-- KPI Cards -->
+                <div class="grid-12" style="margin-bottom:20px;">
+                    <div class="col-3">
+                        <div class="card-panel">
+                            <div style="font-size:11px; color:var(--text-secondary); text-transform:uppercase; font-weight:700;">Total Patients</div>
+                            <div style="font-size:28px; font-weight:800; font-family:'Outfit'; color:var(--accent-sky); margin-top:4px;" id="admin-stat-patients">12,456</div>
+                            <div style="font-size:11px; color:var(--accent-emerald); margin-top:2px;">▲ 8% YoY Growth</div>
+                        </div>
+                    </div>
+                    <div class="col-3">
+                        <div class="card-panel">
+                            <div style="font-size:11px; color:var(--text-secondary); text-transform:uppercase; font-weight:700;">Occupancy Rate</div>
+                            <div style="font-size:28px; font-weight:800; font-family:'Outfit'; color:var(--accent-indigo); margin-top:4px;">78%</div>
+                            <div style="font-size:11px; color:var(--accent-emerald); margin-top:2px;">▲ 5% vs last month</div>
+                        </div>
+                    </div>
+                    <div class="col-3">
+                        <div class="card-panel">
+                            <div style="font-size:11px; color:var(--text-secondary); text-transform:uppercase; font-weight:700;">Avg Wait Time</div>
+                            <div style="font-size:28px; font-weight:800; font-family:'Outfit'; color:var(--accent-teal); margin-top:4px;">22 mins</div>
+                            <div style="font-size:11px; color:var(--accent-emerald); margin-top:2px;">▼ 4 mins with AI Queue</div>
+                        </div>
+                    </div>
+                    <div class="col-3">
+                        <div class="card-panel">
+                            <div style="font-size:11px; color:var(--text-secondary); text-transform:uppercase; font-weight:700;">Monthly Revenue</div>
+                            <div style="font-size:28px; font-weight:800; font-family:'Outfit'; color:var(--accent-emerald); margin-top:4px;">₹45,67,890</div>
+                            <div style="font-size:11px; color:var(--accent-emerald); margin-top:2px;">▲ 12% Revenue increase</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Staff Roster Table -->
+                <div class="card-panel">
+                    <div class="card-header">
+                        <div>
+                            <div class="card-title">👥 Staff Directory & Role Assignment</div>
+                            <div class="card-subtitle">Manage Doctors, Nurses, Receptionists, Lab Techs, Pharmacists</div>
+                        </div>
+                        <button class="btn btn-primary" onclick="showToast('New Staff Member Added')">➕ Add Staff Member</button>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="med-table">
+                            <thead>
+                                <tr>
+                                    <th>Staff Name</th>
+                                    <th>Role / Title</th>
+                                    <th>Department</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Dr. Mehta</strong></td>
+                                    <td>Senior Cardiologist</td>
+                                    <td>Cardiology</td>
+                                    <td><span class="badge badge-stable">On Duty</span></td>
+                                    <td><button class="btn btn-secondary" style="padding:4px 8px; font-size:11px;">Edit Shift</button></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Priya Sharma</strong></td>
+                                    <td>Head Nurse</td>
+                                    <td>General Ward</td>
+                                    <td><span class="badge badge-stable">On Duty</span></td>
+                                    <td><button class="btn btn-secondary" style="padding:4px 8px; font-size:11px;">Edit Shift</button></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Amit Singh</strong></td>
+                                    <td>Lab Technician</td>
+                                    <td>Diagnostics</td>
+                                    <td><span class="badge badge-stable">On Duty</span></td>
+                                    <td><button class="btn btn-secondary" style="padding:4px 8px; font-size:11px;">Edit Shift</button></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Rajesh Kumar</strong></td>
+                                    <td>Chief Pharmacist</td>
+                                    <td>Pharmacy</td>
+                                    <td><span class="badge badge-stable">On Duty</span></td>
+                                    <td><button class="btn btn-secondary" style="padding:4px 8px; font-size:11px;">Edit Shift</button></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- ========================================================================= -->
+        <!-- 2. RECEPTIONIST PORTAL (STEP 1: PATIENT ARRIVAL & AI TRIAGE) -->
+        <!-- ========================================================================= -->
+        <div id="receptionist-portal" class="portal-root">
+            <section id="rec-sec-checkin" class="portal-section active">
+                <div class="journey-callout">
+                    <div>
+                        <div class="journey-step-tag">🛎️ STEP 1: PATIENT ARRIVAL AT RECEPTION</div>
+                        <div style="font-size:12px; color:var(--text-secondary); margin-top:2px;">Suresh Kumar arrives at Apollo Hospital front desk. Execute registration & AI Symptom Assistant triage.</div>
+                    </div>
+                    <button class="btn btn-primary" onclick="openSureshCheckInModal()">⚡ Process Suresh Kumar Arrival</button>
+                </div>
+
+                <!-- Receptionist Stats -->
+                <div class="grid-12" style="margin-bottom:20px;">
+                    <div class="col-3"><div class="card-panel" style="text-align:center;"><div style="font-size:11px; color:var(--text-secondary);">Patients Today</div><div style="font-size:26px; font-weight:800; color:var(--accent-sky); margin-top:2px;">86</div></div></div>
+                    <div class="col-3"><div class="card-panel" style="text-align:center;"><div style="font-size:11px; color:var(--text-secondary);">Waiting Queue</div><div style="font-size:26px; font-weight:800; color:var(--accent-amber); margin-top:2px;" id="rec-waiting-count">12</div></div></div>
+                    <div class="col-3"><div class="card-panel" style="text-align:center;"><div style="font-size:11px; color:var(--text-secondary);">With Doctor</div><div style="font-size:26px; font-weight:800; color:var(--accent-indigo); margin-top:2px;">8</div></div></div>
+                    <div class="col-3"><div class="card-panel" style="text-align:center;"><div style="font-size:11px; color:var(--text-secondary);">Completed</div><div style="font-size:26px; font-weight:800; color:var(--accent-emerald); margin-top:2px;">66</div></div></div>
+                </div>
+
+                <!-- Live Queue Board -->
+                <div class="card-panel">
+                    <div class="card-header">
+                        <div>
+                            <div class="card-title">🟢 LIVE QUEUE BOARD</div>
+                            <div class="card-subtitle">Real-time patient check-in queue & priority tokens</div>
+                        </div>
+                        <button class="btn btn-ai" onclick="runAISymptomAssistant()">🤖 Launch AI Symptom Assistant</button>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="med-table">
+                            <thead>
+                                <tr>
+                                    <th>Token</th>
+                                    <th>Patient Name</th>
+                                    <th>Assigned Doctor</th>
+                                    <th>Department</th>
+                                    <th>AI Triage & Priority</th>
+                                    <th>Visit Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="reception-queue-tbody">
+                                <tr id="row-suresh">
+                                    <td><strong style="font-size:16px; color:var(--accent-sky);">T-101</strong></td>
+                                    <td><strong>Suresh Kumar</strong> (45y, M)<br><span style="font-size:11px; color:var(--text-secondary);">Phone: 9876543210</span></td>
+                                    <td>Dr. Mehta</td>
+                                    <td>Cardiology</td>
+                                    <td><span class="badge badge-urgent" id="badge-suresh-triage">🟡 URGENT (Score 78)</span></td>
+                                    <td><span class="badge badge-info" id="status-suresh-visit">WAITING</span></td>
+                                    <td>
+                                        <button class="btn btn-secondary" style="padding:4px 10px; font-size:11px;" onclick="triggerTokenPrint('T-101', 'Cardiology', 'Dr. Mehta')">🖨️ Ticket</button>
+                                        <button class="btn btn-primary" style="padding:4px 10px; font-size:11px;" onclick="jumpToSimStep(2)">Send to Nurse ➔</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>T-102</strong></td>
+                                    <td>Rajesh K.</td>
+                                    <td>Dr. Gupta</td>
+                                    <td>Cardiology</td>
+                                    <td><span class="badge badge-stable">🟢 STABLE</span></td>
+                                    <td><span class="badge badge-info">WITH DOCTOR</span></td>
+                                    <td><button class="btn btn-secondary" style="padding:4px 10px; font-size:11px;">Ticket</button></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- ========================================================================= -->
+        <!-- 3. NURSE PORTAL (STEP 2: VITALS & AI RISK SCORING) -->
+        <!-- ========================================================================= -->
+        <div id="nurse-portal" class="portal-root" style="display:none;">
+            <section id="nurse-sec-vitals" class="portal-section active">
+                <div class="journey-callout">
+                    <div>
+                        <div class="journey-step-tag">💊 STEP 2: NURSE CALLS FOR VITALS</div>
+                        <div style="font-size:12px; color:var(--text-secondary); margin-top:2px;">Nurse Priya calls Token T-101 (Suresh Kumar). Record vitals and calculate AI Risk Scores.</div>
+                    </div>
+                    <button class="btn btn-primary" onclick="openSureshVitalsModal()">⚡ Record Suresh Kumar Vitals</button>
+                </div>
+
+                <div class="grid-12">
+                    <div class="col-8">
+                        <div class="card-panel">
+                            <div class="card-header">
+                                <div>
+                                    <div class="card-title">📡 LIVE ICU TELEMETRY — SURESH KUMAR</div>
+                                    <div class="card-subtitle">Continuous Bedside Monitoring (Bed 201)</div>
+                                </div>
+                                <span class="badge badge-critical" id="nurse-cardiac-alert">🚨 ALERT: Cardiac Risk High (7/10)</span>
+                            </div>
+
+                            <div style="background:rgba(0,0,0,0.4); border-radius:var(--radius-md); padding:16px; border:1px solid var(--border-color);">
+                                <div style="display:flex; justify-content:space-between; margin-bottom:12px;">
+                                    <div><strong>Suresh Kumar (T-101)</strong> • 45y Male • A+</div>
+                                    <div style="font-size:12px; color:var(--accent-emerald);">ECG Trace: Active</div>
+                                </div>
+
+                                <canvas id="ecg-canvas" style="width:100%; height:100px; background:#000; border-radius:var(--radius-sm); border:1px solid var(--border-color);"></canvas>
+
+                                <div class="vitals-meter-grid">
+                                    <div class="vital-box">
+                                        <div class="vital-label">Blood Pressure</div>
+                                        <div class="vital-value" id="nurse-vital-bp" style="color:var(--accent-rose);">138/90</div>
+                                        <div style="font-size:10px; color:var(--accent-rose);">High</div>
+                                    </div>
+                                    <div class="vital-box">
+                                        <div class="vital-label">Heart Rate</div>
+                                        <div class="vital-value" id="nurse-vital-hr" style="color:var(--accent-sky);">82 bpm</div>
+                                        <div style="font-size:10px; color:var(--accent-emerald);">Normal</div>
+                                    </div>
+                                    <div class="vital-box">
+                                        <div class="vital-label">Temperature</div>
+                                        <div class="vital-value" id="nurse-vital-temp" style="color:var(--accent-amber);">38.2°C</div>
+                                        <div style="font-size:10px; color:var(--accent-amber);">Fever</div>
+                                    </div>
+                                    <div class="vital-box">
+                                        <div class="vital-label">SpO2</div>
+                                        <div class="vital-value" id="nurse-vital-spo2" style="color:var(--accent-teal);">98%</div>
+                                        <div style="font-size:10px; color:var(--accent-emerald);">Normal</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div style="margin-top:16px; display:flex; justify-content:space-between; align-items:center;">
+                                <div>Triage Status: <strong style="color:var(--accent-rose);" id="nurse-triage-text">🔴 CRITICAL (Escalated by AI)</strong></div>
+                                <button class="btn btn-primary" onclick="jumpToSimStep(3)">Send Suresh to Doctor Mehta ➔</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- AI Risk Scoring Box -->
+                    <div class="col-4">
+                        <div class="card-panel">
+                            <div class="card-title">🤖 AI Risk Score Calculator</div>
+                            <div class="card-subtitle">Predictive models evaluated against vitals</div>
+                            
+                            <div style="margin-top:14px; display:flex; flex-direction:column; gap:12px;">
+                                <div style="background:rgba(0,0,0,0.3); padding:12px; border-radius:var(--radius-sm); border-left:4px solid var(--accent-amber);">
+                                    <div style="font-weight:700;">Sepsis Risk: 4/10</div>
+                                    <div style="font-size:11px; color:var(--text-secondary);">Moderate risk due to fever (38.2°C)</div>
+                                </div>
+                                <div style="background:rgba(0,0,0,0.3); padding:12px; border-radius:var(--radius-sm); border-left:4px solid var(--accent-rose);">
+                                    <div style="font-weight:700; color:var(--accent-rose);">Cardiac Risk: 7/10 (URGENT)</div>
+                                    <div style="font-size:11px; color:var(--text-secondary);">Chest pain + smoker + hypertension history</div>
+                                </div>
+                                <div style="background:rgba(0,0,0,0.3); padding:12px; border-radius:var(--radius-sm); border-left:4px solid var(--accent-sky);">
+                                    <div style="font-weight:700;">Readmission Risk: 5/10</div>
+                                    <div style="font-size:11px; color:var(--text-secondary);">Standard monitoring required</div>
+                                </div>
+                            </div>
+
+                            <button class="btn btn-ai" style="width:100%; justify-content:center; margin-top:16px;" onclick="showToast('Notification Dispatched to Dr. Mehta!')">📨 Alert Dr. Mehta</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- ========================================================================= -->
+        <!-- 4. DOCTOR PORTAL (STEP 3: CONSULTATION, RAG & MULTI-AGENT) -->
+        <!-- ========================================================================= -->
+        <div id="doctor-portal" class="portal-root" style="display:none;">
+            <section id="doc-sec-patients" class="portal-section active">
+                <div class="journey-callout">
+                    <div>
+                        <div class="journey-step-tag">🩺 STEP 3: DOCTOR CONSULTATION</div>
+                        <div style="font-size:12px; color:var(--text-secondary); margin-top:2px;">Dr. Mehta opens consultation for Suresh Kumar (T-101). Run SOAP generation, RAG Clinical Query, and Multi-Agent AI panel.</div>
+                    </div>
+                    <button class="btn btn-primary" onclick="openSureshConsultation()">⚡ Load Suresh Kumar Case File</button>
+                </div>
+
+                <div class="grid-12">
+                    <div class="col-8">
+                        <div class="card-panel">
+                            <!-- Patient Banner Header -->
+                            <div style="background:rgba(6,182,212,0.1); padding:16px; border-radius:var(--radius-md); border:1px solid var(--border-highlight); margin-bottom:16px;">
+                                <div style="display:flex; justify-content:space-between; align-items:center;">
+                                    <div>
+                                        <span class="badge badge-critical">🔴 CRITICAL (T-101)</span>
+                                        <h2 style="font-family:'Outfit'; font-size:22px; margin-top:4px;">Suresh Kumar (45y, Male, A+)</h2>
+                                    </div>
+                                    <div style="text-align:right;">
+                                        <div style="font-size:12px; color:var(--text-secondary);">Risk Score</div>
+                                        <div style="font-size:22px; font-weight:800; color:var(--accent-rose);">78 / 100</div>
+                                    </div>
+                                </div>
+                                <div style="font-size:12px; color:var(--text-secondary); margin-top:8px;">
+                                    <strong>Chief Complaint:</strong> Chest pain for 3 days, cough, fever • <strong>History:</strong> Hypertension (5 yrs), Smoker • <strong>Meds:</strong> Enalapril 10mg daily
+                                </div>
+                            </div>
+
+                            <!-- Contextual AI Buttons Bar -->
+                            <div class="ai-actions-row" style="margin-bottom:16px;">
+                                <span class="ai-pill" onclick="runAIContextAction('Summarize Patient History', 'Suresh Kumar')">⚡ Summarize History</span>
+                                <span class="ai-pill" onclick="runAIContextAction('Generate SOAP Notes', 'Suresh Kumar')">⚡ Generate SOAP Notes</span>
+                                <span class="ai-pill" onclick="triggerRAGQuery('Chest pain in hypertensive smoker')">📚 RAG Clinical Query</span>
+                                <span class="ai-pill" onclick="triggerMultiAgentConsult()">🤖 Multi-Agent Consultation</span>
+                            </div>
+
+                            <!-- SOAP Clinical Notes Form -->
+                            <div class="card-title" style="font-size:16px;">📋 Doctor Examination Notes & Diagnosis</div>
+                            <div style="margin-top:10px;">
+                                <div class="form-group">
+                                    <label class="form-label">Diagnosis</label>
+                                    <input type="text" class="form-input" id="doc-diag-input" value="Community Acquired Pneumonia + Hypertension">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Clinical Examination & Plan</label>
+                                    <textarea class="form-textarea" id="doc-notes-input">Physical exam: Heart sounds normal, lungs clear. Order Lab Tests (CBC, CRP, Cardiac Enzymes), Chest X-ray imaging, prescribe Azithromycin & Paracetamol.</textarea>
+                                </div>
+                            </div>
+
+                            <!-- Diagnostic Orders Creation -->
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:16px;">
+                                <div style="font-size:12px; color:var(--accent-emerald);">Orders Created: 🧪 Lab Order • 🩻 Chest X-Ray • 💊 Prescription</div>
+                                <button class="btn btn-primary" onclick="jumpToSimStep(4)">Dispatch Orders to Lab ➔</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- AI Copilot Panel (RAG & Multi-Agent) -->
+                    <div class="col-4">
+                        <div class="card-panel">
+                            <div class="card-title">📚 RAG & Multi-Agent Copilot</div>
+                            <div class="card-subtitle">Evidence-based guidelines & specialist consensus</div>
+
+                            <div class="ai-result-content" id="doc-copilot-output" style="min-height:220px; font-size:13px;">
+                                💬 <strong>Multi-Agent AI Consensus:</strong><br>
+                                • <strong>Cardiologist AI:</strong> ECG recommended. Cardiac enzymes (Troponin) needed.<br>
+                                • <strong>Pulmonologist AI:</strong> Cough + fever — consider pneumonia.<br>
+                                • <strong>Pharmacologist AI:</strong> Enalapril + Azithromycin = Safe.<br><br>
+                                📚 <strong>2024 ACC/AHA Guidance:</strong> Evaluate cardiac biomarkers before empirical antibiotic protocol.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- ========================================================================= -->
+        <!-- 5. LAB TECHNICIAN PORTAL (STEP 4: ANALYZER & PANIC ALERTS) -->
+        <!-- ========================================================================= -->
+        <div id="lab-portal" class="portal-root" style="display:none;">
+            <section id="lab-sec-samples" class="portal-section active">
+                <div class="journey-callout">
+                    <div>
+                        <div class="journey-step-tag">🧪 STEP 4: LABORATORY TEST PROCESSING</div>
+                        <div style="font-size:12px; color:var(--text-secondary); margin-top:2px;">Lab Tech Amit Singh receives blood sample for Suresh Kumar (LAB-001). AI pre-analysis flags low platelets.</div>
+                    </div>
+                    <button class="btn btn-primary" onclick="processLabSampleSuresh()">⚡ Process LAB-001 Sample</button>
+                </div>
+
+                <div class="grid-12">
+                    <div class="col-7">
+                        <div class="card-panel">
+                            <div class="card-title">🧪 Specimen Analyzer Feed (LAB-001)</div>
+                            <div class="card-subtitle">Patient: Suresh Kumar • Ordered by: Dr. Mehta</div>
+
+                            <div class="table-responsive" style="margin-top:14px;">
+                                <table class="med-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Analyte</th>
+                                            <th>Measured Value</th>
+                                            <th>Reference Range</th>
+                                            <th>AI Flag</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><strong>WBC Count</strong></td>
+                                            <td style="color:var(--accent-amber); font-weight:800;">12,500 / μL</td>
+                                            <td>4,000 - 11,000 / μL</td>
+                                            <td><span class="badge badge-urgent">HIGH (Infection)</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Neutrophils</strong></td>
+                                            <td style="color:var(--accent-amber); font-weight:800;">78%</td>
+                                            <td>40% - 75%</td>
+                                            <td><span class="badge badge-urgent">HIGH (Bacterial)</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Platelets</strong></td>
+                                            <td style="color:var(--accent-rose); font-weight:800;">1,20,000 / μL</td>
+                                            <td>1,50,000 - 4,50,000 / μL</td>
+                                            <td><span class="badge badge-critical">🚨 PANIC VALUE!</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>CRP</strong></td>
+                                            <td style="color:var(--accent-amber); font-weight:800;">45 mg/L</td>
+                                            <td>< 6.0 mg/L</td>
+                                            <td><span class="badge badge-urgent">ELEVATED</span></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-5">
+                        <div class="card-panel">
+                            <div class="card-title">🚨 PANIC ALERT ENGINE</div>
+                            <div class="card-subtitle">DL Service Anomaly Detection</div>
+
+                            <div class="ai-result-content" id="lab-panic-box" style="background:rgba(244,63,94,0.15); border-color:var(--accent-rose);">
+                                <strong>🚨 PANIC VALUE DETECTED:</strong><br>
+                                Low platelets (1,20,000/μL) + High WBC (12,500/μL) consistent with severe infection.<br><br>
+                                🔔 <strong>Auto-Notification Sent:</strong><br>
+                                • Dr. Mehta (Immediate)<br>
+                                • Nurse Station (Immediate)
+                            </div>
+
+                            <button class="btn btn-primary" style="width:100%; margin-top:16px; justify-content:center;" onclick="jumpToSimStep(5)">Send Suresh to Radiology ➔</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- ========================================================================= -->
+        <!-- 6. RADIOLOGY / IMAGING PORTAL (STEP 5: DL DICOM VISION & HEATMAP) -->
+        <!-- ========================================================================= -->
+        <div id="radiology-portal" class="portal-root" style="display:none;">
+            <section id="rad-sec-dicom" class="portal-section active">
+                <div class="journey-callout">
+                    <div>
+                        <div class="journey-step-tag">🩻 STEP 5: IMAGING & DEEP LEARNING VISION</div>
+                        <div style="font-size:12px; color:var(--text-secondary); margin-top:2px;">Chest X-Ray scan performed for Suresh Kumar. Deep Learning Vision service generates heatmap overlay.</div>
+                    </div>
+                    <button class="btn btn-primary" onclick="toggleCanvasHeatmap()">🔥 Toggle AI Heatmap</button>
+                </div>
+
+                <div class="grid-12">
+                    <div class="col-7">
+                        <div class="card-panel">
+                            <div class="card-header">
+                                <div class="card-title">🖼️ DICOM Chest X-Ray Canvas</div>
+                                <span class="badge badge-info">Scan ID: #RAD-101-X</span>
+                            </div>
+
+                            <div class="scan-canvas-wrapper">
+                                <canvas id="dicom-canvas" class="scan-canvas" width="580" height="300"></canvas>
+                            </div>
+
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px; font-size:12px;">
+                                <span>Modality: <strong>PA Chest Radiograph</strong></span>
+                                <span>AI Confidence: <strong style="color:var(--accent-emerald);">92% Pneumonia</strong></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-5">
+                        <div class="card-panel">
+                            <div class="card-title">🤖 AI Deep Learning Report</div>
+                            <div class="card-subtitle">DL Vision Segmentation Summary</div>
+
+                            <div class="ai-result-content" id="rad-report-box">
+                                <p><strong>AI Finding:</strong> Airspace opacity detected in the lower lobe of the left lung.</p>
+                                <p style="margin-top:6px;"><strong>Interpretation:</strong> Highly suggestive of Community Acquired Pneumonia.</p>
+                                <p style="margin-top:6px;"><strong>Radiologist Confirmation:</strong> Confirmed by Dr. Vance ✅</p>
+                            </div>
+
+                            <button class="btn btn-primary" style="width:100%; margin-top:16px; justify-content:center;" onclick="jumpToSimStep(6)">Send Prescription to Pharmacy ➔</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- ========================================================================= -->
+        <!-- 7. PHARMACY PORTAL (STEP 6: DRUG KNOWLEDGE GRAPH CHECK) -->
+        <!-- ========================================================================= -->
+        <div id="pharmacy-portal" class="portal-root" style="display:none;">
+            <section id="pharm-sec-dispense" class="portal-section active">
+                <div class="journey-callout">
+                    <div>
+                        <div class="journey-step-tag">💊 STEP 6: PHARMACY & DRUG INTERACTION CHECK</div>
+                        <div style="font-size:12px; color:var(--text-secondary); margin-top:2px;">Pharmacist Rajesh Kumar receives RX001. Perform Knowledge Graph interaction check & dispense.</div>
+                    </div>
+                    <button class="btn btn-primary" onclick="verifyPharmacyRx()">⚡ Verify Prescription & Dispense</button>
+                </div>
+
+                <div class="grid-12">
+                    <div class="col-7">
+                        <div class="card-panel">
+                            <div class="card-title">💊 Prescription RX001 — Suresh Kumar</div>
+                            <div class="card-subtitle">Prescribed by Dr. Mehta • Status: <span id="rx-status-text" class="badge badge-urgent">VERIFYING</span></div>
+
+                            <div class="table-responsive" style="margin-top:14px;">
+                                <table class="med-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Medication Name</th>
+                                            <th>Dosage</th>
+                                            <th>Frequency</th>
+                                            <th>Stock Check</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><strong>Azithromycin</strong></td>
+                                            <td>500 mg</td>
+                                            <td>1 OD (5 days)</td>
+                                            <td><span class="badge badge-stable">234 In Stock ✅</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Paracetamol</strong></td>
+                                            <td>650 mg</td>
+                                            <td>2 BD (5 days)</td>
+                                            <td><span class="badge badge-stable">156 In Stock ✅</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Enalapril (Current)</strong></td>
+                                            <td>10 mg</td>
+                                            <td>1 OD</td>
+                                            <td><span class="badge badge-info">Existing Med</span></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-5">
+                        <div class="card-panel">
+                            <div class="card-title">🛡️ KNOWLEDGE GRAPH DRUG CHECK</div>
+                            <div class="card-subtitle">Automated interaction safety verification</div>
+
+                            <div class="ai-result-content" id="pharm-kg-box" style="background:rgba(16,185,129,0.12); border-color:var(--accent-emerald);">
+                                <strong style="color:var(--accent-emerald);">✅ SAFE — NO DRUG INTERACTIONS DETECTED</strong><br>
+                                Checked interactions between: Azithromycin, Paracetamol, and Enalapril.<br><br>
+                                Status: Dispense Ready.
+                            </div>
+
+                            <button class="btn btn-primary" style="width:100%; margin-top:16px; justify-content:center;" onclick="jumpToSimStep(7)">Proceed to Billing ➔</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- ========================================================================= -->
+        <!-- 8. BILLING PORTAL (STEP 7: INVOICE & INSURANCE COVERAGE) -->
+        <!-- ========================================================================= -->
+        <div id="billing-portal" class="portal-root" style="display:none;">
+            <section id="bill-sec-invoice" class="portal-section active">
+                <div class="journey-callout">
+                    <div>
+                        <div class="journey-step-tag">💳 STEP 7: BILLING & INSURANCE CALCULATOR</div>
+                        <div style="font-size:12px; color:var(--text-secondary); margin-top:2px;">Consolidate charges for Suresh Kumar, apply 70% ABC Insurance coverage, and process UPI payment.</div>
+                    </div>
+                    <button class="btn btn-primary" onclick="processSureshPayment()">⚡ Process UPI Payment (₹885)</button>
+                </div>
+
+                <div class="grid-12">
+                    <div class="col-8">
+                        <div class="card-panel">
+                            <div class="card-title">📄 Itemized Invoice #INV-101 — Suresh Kumar</div>
+                            <div class="card-subtitle">Hospital: Apollo Hospital • Insurance: Provider ABC (70%)</div>
+
+                            <div class="table-responsive" style="margin-top:14px;">
+                                <table class="med-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Description</th>
+                                            <th>Department</th>
+                                            <th>Amount (₹)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr><td>Consultation Fee</td><td>Cardiology</td><td>₹500</td></tr>
+                                        <tr><td>Lab Tests (CBC, CRP, Trop)</td><td>Diagnostics</td><td>₹1,200</td></tr>
+                                        <tr><td>Chest X-Ray Imaging</td><td>Radiology</td><td>₹800</td></tr>
+                                        <tr><td>Pharmacy Medicines</td><td>Pharmacy</td><td>₹450</td></tr>
+                                        <tr style="font-weight:800; background:rgba(255,255,255,0.05);">
+                                            <td colspan="2">TOTAL CHARGES</td>
+                                            <td style="color:var(--accent-sky);">₹2,950</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-4">
+                        <div class="card-panel">
+                            <div class="card-title">🛡️ Insurance Breakdown</div>
+                            <div style="margin-top:14px; display:flex; flex-direction:column; gap:10px;">
+                                <div style="display:flex; justify-content:space-between;"><span>Gross Total:</span><strong>₹2,950</strong></div>
+                                <div style="display:flex; justify-content:space-between; color:var(--accent-emerald);"><span>Insurance Coverage (70%):</span><strong>- ₹2,065</strong></div>
+                                <hr style="border-color:var(--border-color);">
+                                <div style="display:flex; justify-content:space-between; font-size:18px; font-weight:800; color:var(--accent-sky);">
+                                    <span>Patient Pay:</span>
+                                    <span id="bill-patient-pay-text">₹885</span>
+                                </div>
+                                <div style="margin-top:10px; font-size:12px; color:var(--text-secondary);">Payment Status: <span class="badge badge-urgent" id="bill-status-badge">PENDING UPI</span></div>
+                            </div>
+
+                            <button class="btn btn-primary" style="width:100%; margin-top:16px; justify-content:center;" onclick="jumpToSimStep(8)">Generate Discharge Summary ➔</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- ========================================================================= -->
+        <!-- 9. DISCHARGE & PATIENT PORTAL (STEP 8: DISCHARGE & AI ASSISTANT) -->
+        <!-- ========================================================================= -->
+        <div id="patient-portal" class="portal-root" style="display:none;">
+            <section id="pat-sec-summary" class="portal-section active">
+                <div class="journey-callout">
+                    <div>
+                        <div class="journey-step-tag">📋 STEP 8: DISCHARGE & PATIENT PORTAL</div>
+                        <div style="font-size:12px; color:var(--text-secondary); margin-top:2px;">Suresh Kumar is discharged. AI generates discharge summary, schedules follow-up for 20-Jan-2026.</div>
+                    </div>
+                    <button class="btn btn-success" onclick="showToast('Discharge Summary Delivered via SMS & App!')">✅ Complete Discharge</button>
+                </div>
+
+                <div class="grid-12">
+                    <div class="col-8">
+                        <div class="card-panel" style="background:linear-gradient(135deg, rgba(6,182,212,0.1), rgba(16,185,129,0.1)); border-color:var(--border-highlight);">
+                            <div style="display:flex; justify-content:space-between; align-items:center;">
+                                <div>
+                                    <div style="font-size:14px; color:var(--accent-sky); font-weight:700;">Welcome, Suresh Kumar</div>
+                                    <h2 style="font-family:'Outfit'; font-size:24px; margin-top:2px;">Your Discharge Summary & Health Portal</h2>
+                                </div>
+                                <span class="badge badge-stable">Status: DISCHARGED</span>
+                            </div>
+
+                            <!-- AI Discharge Summary -->
+                            <div class="ai-result-content" style="margin-top:16px;">
+                                <strong style="color:var(--accent-sky);">🤖 AI GENERATED DISCHARGE SUMMARY:</strong><br>
+                                • <strong>Patient:</strong> 45-year-old male with hypertension history.<br>
+                                • <strong>Diagnosis:</strong> Community Acquired Pneumonia + Hypertension.<br>
+                                • <strong>Treatment:</strong> Antibiotics (Azithromycin 500mg) and Antipyretics (Paracetamol 650mg).<br>
+                                • <strong>Discharge Prescriptions:</strong> Azithromycin 500mg (1 OD for 3 more days), Paracetamol 650mg SOS.<br>
+                                • <strong>Follow-up Visit:</strong> Scheduled for 20-Jan-2026 at 10:00 AM with Dr. Mehta.
+                            </div>
+                        </div>
+
+                        <!-- Lab Report Simplified by AI -->
+                        <div class="card-panel" style="margin-top:20px;">
+                            <div class="card-title">💡 LAB RESULTS (SIMPLIFIED LANGUAGE)</div>
+                            <div style="margin-top:12px; display:flex; flex-direction:column; gap:8px;">
+                                <div style="display:flex; justify-content:space-between;"><span>WBC Count (White Blood Cells):</span><strong style="color:var(--accent-amber);">12,500 (High - Infection)</strong></div>
+                                <div style="display:flex; justify-content:space-between;"><span>Platelets:</span><strong style="color:var(--accent-rose);">1,20,000 (Low - Doctor Monitored)</strong></div>
+                            </div>
+                            <button class="btn btn-ai" style="margin-top:12px;" onclick="runAIContextAction('Explain Blood Test', 'Suresh Kumar Platelets')">✨ Explain in Simple Words</button>
+                        </div>
+                    </div>
+
+                    <!-- Health Assistant Chatbot Side -->
+                    <div class="col-4">
+                        <div class="card-panel">
+                            <div class="card-title">💬 AI HEALTH ASSISTANT CHATBOT</div>
+                            <div class="card-subtitle">Ask questions about your medicines or recovery</div>
+
+                            <div style="margin-top:12px;" class="form-group">
+                                <input type="text" class="form-input" id="pat-chat-input" placeholder="What does low platelet count mean?">
+                            </div>
+                            <button class="btn btn-ai" style="width:100%; justify-content:center;" onclick="askPatientChatbot()">Ask AI Assistant</button>
+
+                            <div class="ai-result-content" id="pat-chat-output" style="margin-top:14px; min-height:140px; font-size:13px;">
+                                💡 "Low platelet count (thrombocytopenia) means your blood has fewer platelets. In your case, it is linked to the infection. Dr. Mehta has reviewed this and prescribed antibiotics."
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+    </main>
+
+    <!-- ========================================================================= -->
+    <!-- MODAL DIALOGS -->
+    <!-- ========================================================================= -->
+
+    <!-- New Hospital Modal -->
+    <div class="modal-overlay" id="new-hospital-modal">
+        <div class="modal-window">
+            <button class="modal-close-btn" onclick="closeModal('new-hospital-modal')">×</button>
+            <div class="card-title">🏥 Create New Hospital Tenant</div>
+            <div class="card-subtitle" style="margin-bottom:16px;">Super Admin Wizard</div>
+            <div class="form-group"><label class="form-label">Hospital Name</label><input type="text" class="form-input" id="hosp-name-in" placeholder="e.g. City Care Hospital"></div>
+            <div class="form-group"><label class="form-label">Address & Contact</label><input type="text" class="form-input" id="hosp-addr-in" placeholder="Address..."></div>
+            <div class="form-group"><label class="form-label">Subscription Plan</label><select class="form-select"><option>Enterprise Plan</option><option>Pro Plan</option><option>Basic Plan</option></select></div>
+            <button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="submitNewHospital()">Create Hospital Tenant</button>
+        </div>
+    </div>
+
+    <!-- AI Output Context Modal -->
+    <div class="modal-overlay" id="ai-modal">
+        <div class="modal-window">
+            <button class="modal-close-btn" onclick="closeModal('ai-modal')">×</button>
+            <div class="card-title" id="ai-modal-title">⚡ AI Intelligence Output</div>
+            <div style="font-size:12px; color:var(--text-secondary);" id="ai-modal-target">Target Context</div>
+            <div class="ai-result-content" id="ai-modal-body" style="margin-top:16px;">Processing...</div>
+            <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:16px;">
+                <button class="btn btn-primary" onclick="closeModal('ai-modal')">Done</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Printable Queue Ticket Modal -->
+    <div class="modal-overlay" id="token-modal">
+        <div class="modal-window" style="width:min(100%, 400px); text-align:center;">
+            <button class="modal-close-btn" onclick="closeModal('token-modal')">×</button>
+            <div class="token-ticket">
+                <div style="font-weight:800; font-size:16px;">MEDAI ENTERPRISE HOSPITAL</div>
+                <div style="font-size:11px; color:#64748b;" id="ticket-tenant-name">Apollo Hospital</div>
+                <div class="token-number" id="token-ticket-num">T-101</div>
+                <div style="font-size:14px; font-weight:700;" id="token-ticket-dept">Cardiology</div>
+                <div style="font-size:12px; color:#475569;" id="token-ticket-doc">Dr. Mehta</div>
+                <div class="token-barcode"></div>
+                <div style="font-size:10px; color:#94a3b8;">Issued: Today</div>
+            </div>
+            <button class="btn btn-primary" style="width:100%; margin-top:16px; justify-content:center;" onclick="window.print()">🖨️ Print Thermal Ticket</button>
+        </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- JAVASCRIPT APPLICATION ENGINE -->
+    <!-- ========================================================================= -->
+    <script>
+        // Application State
+        let currentTenantKey = 'apollo';
+        let currentRoleKey = 'doctor';
+        let currentSimStep = 1;
+        let isSimRunning = false;
+        let simTimer = null;
+        let showHeatmap = true;
+
+        const TENANTS = {
+            apollo: { name: 'Apollo Hospital', id: 'hospital_001', admin: 'Dr. Sharma', patients: '12,456' },
+            fortis: { name: 'Fortis Hospital', id: 'hospital_002', admin: 'Dr. Patel', patients: '8,234' },
+            max: { name: 'Max Healthcare', id: 'hospital_003', admin: 'Dr. Singh', patients: '4,567' }
+        };
+
+        const ROLES = {
+            superadmin: { name: 'Super Admin (YOU)', title: 'Central Command', avatar: 'SA', nav: [{ id: 'super-sec-overview', label: '🌐 Super Admin Overview' }] },
+            admin: { name: 'Dr. Sharma', title: 'Hospital Admin', avatar: 'HA', nav: [{ id: 'admin-sec-analytics', label: '🛡️ Hospital KPIs & Staff' }] },
+            receptionist: { name: 'Receptionist', title: 'Front Desk', avatar: 'RD', nav: [{ id: 'rec-sec-checkin', label: '🛎️ Step 1: Reception Check-In' }] },
+            nurse: { name: 'Nurse Priya', title: 'Ward Care', avatar: 'NP', nav: [{ id: 'nurse-sec-vitals', label: '💊 Step 2: Vitals & AI Risk' }] },
+            doctor: { name: 'Dr. Mehta', title: 'Cardiologist', avatar: 'DM', nav: [{ id: 'doc-sec-patients', label: '🩺 Step 3: Consultation & AI' }] },
+            lab: { name: 'Amit Singh', title: 'Lab Tech', avatar: 'AS', nav: [{ id: 'lab-sec-samples', label: '🧪 Step 4: Lab & Panic Alert' }] },
+            radiology: { name: 'Radiology Tech', title: 'Imaging', avatar: 'RT', nav: [{ id: 'rad-sec-dicom', label: '🩻 Step 5: DL Chest X-Ray' }] },
+            pharmacy: { name: 'Rajesh Kumar', title: 'Pharmacist', avatar: 'RK', nav: [{ id: 'pharm-sec-dispense', label: '💊 Step 6: Pharmacy & Graph' }] },
+            billing: { name: 'Billing Desk', title: 'Finance', avatar: 'BD', nav: [{ id: 'bill-sec-invoice', label: '💳 Step 7: Billing & Insurance' }] },
+            patient: { name: 'Suresh Kumar', title: 'Patient', avatar: 'SK', nav: [{ id: 'pat-sec-summary', label: '📋 Step 8: Discharge & Summary' }] }
+        };
+
+        const SIM_STEPS = [
+            { step: 1, role: 'receptionist', title: 'Step 1: Reception Arrival', desc: 'Suresh Kumar check-in & AI Symptom Assistant triage.' },
+            { step: 2, role: 'nurse', title: 'Step 2: Nurse Station', desc: 'Nurse Priya takes vitals. AI calculates Cardiac Risk 7/10.' },
+            { step: 3, role: 'doctor', title: 'Step 3: Consultation', desc: 'Dr. Mehta runs RAG & Multi-Agent AI panel, orders lab & X-ray.' },
+            { step: 4, role: 'lab', title: 'Step 4: Laboratory', desc: 'Lab Tech processes CBC. DL AI flags Panic Value (Low Platelets).' },
+            { step: 5, role: 'radiology', title: 'Step 5: Imaging X-Ray', desc: 'Chest X-Ray DICOM heatmap detects lower lobe opacity (Pneumonia).' },
+            { step: 6, role: 'pharmacy', title: 'Step 6: Pharmacy', desc: 'Knowledge Graph verifies drug interaction safety & dispenses.' },
+            { step: 7, role: 'billing', title: 'Step 7: Billing', desc: 'Consolidates charges ₹2,950, applies 70% insurance, patient pays ₹885.' },
+            { step: 8, role: 'patient', title: 'Step 8: Discharge', desc: 'AI generates discharge summary, follow-up set for 20-Jan-2026.' }
+        ];
+
+        // Initialization
+        window.addEventListener('DOMContentLoaded', () => {
+            renderPortalNav('doctor');
+            initDICOMCanvas();
+            startECGAnimation();
+        });
+
+        // Switch Tenant
+        function switchTenant(tenantKey) {
+            currentTenantKey = tenantKey;
+            const t = TENANTS[tenantKey];
+            document.getElementById('current-tenant-name').textContent = t.name;
+            document.getElementById('header-tenant-label').textContent = `${t.name} (${t.id}) • Data Isolated`;
+            document.getElementById('admin-hospital-name-text').textContent = t.name;
+            document.getElementById('admin-stat-patients').textContent = t.patients;
+
+            document.querySelectorAll('#tenant-dropdown .option-btn').forEach(b => b.classList.remove('active'));
+            closeTenantDropdown();
+            showToast(`Switched to Tenant Workspace: ${t.name}`);
+        }
+
+        // Switch Role / Persona View
+        function switchRole(roleKey) {
+            currentRoleKey = roleKey;
+            const role = ROLES[roleKey];
+
+            document.getElementById('current-role-avatar').textContent = role.avatar;
+            document.getElementById('current-role-name').textContent = role.name;
+            document.getElementById('current-role-title').textContent = role.title;
+
+            document.querySelectorAll('.portal-root').forEach(el => el.style.display = 'none');
+            const targetRoot = document.getElementById(`${roleKey}-portal`);
+            if (targetRoot) targetRoot.style.display = 'block';
+
+            renderPortalNav(roleKey);
+            closeRoleDropdown();
+            showToast(`Switched View Persona: ${role.name}`);
+        }
+
+        function renderPortalNav(roleKey) {
+            const role = ROLES[roleKey];
+            const navBar = document.getElementById('portal-nav-bar');
+            navBar.innerHTML = '';
+
+            role.nav.forEach((item, idx) => {
+                const btn = document.createElement('button');
+                btn.className = `nav-item-btn ${idx === 0 ? 'active' : ''}`;
+                btn.textContent = item.label;
+                btn.onclick = () => switchSection(roleKey, item.id, btn);
+                navBar.appendChild(btn);
+            });
+
+            if (role.nav.length > 0) {
+                switchSection(roleKey, role.nav[0].id, navBar.children[0]);
+            }
+        }
+
+        function switchSection(roleKey, sectionId, btnEl) {
+            const root = document.getElementById(`${roleKey}-portal`);
+            if (!root) return;
+            root.querySelectorAll('.portal-section').forEach(s => s.classList.remove('active'));
+            const target = document.getElementById(sectionId);
+            if (target) target.classList.add('active');
+
+            if (btnEl) {
+                document.querySelectorAll('.nav-item-btn').forEach(b => b.classList.remove('active'));
+                btnEl.classList.add('active');
+            }
+        }
+
+        // Stepper Simulation Logic
+        function jumpToSimStep(stepNum) {
+            currentSimStep = stepNum;
+            const stepInfo = SIM_STEPS[stepNum - 1];
+
+            document.getElementById('sim-current-text').textContent = `Suresh Kumar (Apollo Hospital) • ${stepInfo.title}`;
+
+            // Highlight Step Pills
+            document.querySelectorAll('.sim-step-pill').forEach((pill, idx) => {
+                pill.classList.remove('active', 'completed');
+                if (idx + 1 === stepNum) pill.classList.add('active');
+                else if (idx + 1 < stepNum) pill.classList.add('completed');
+            });
+
+            // Switch view to role
+            switchRole(stepInfo.role);
+
+            // Re-render DICOM canvas if radiology
+            if (stepInfo.role === 'radiology') {
+                setTimeout(initDICOMCanvas, 100);
+            }
+
+            showToast(`[SIMULATION]: ${stepInfo.title} — ${stepInfo.desc}`);
+        }
+
+        function stepSimNext() {
+            if (currentSimStep < 8) jumpToSimStep(currentSimStep + 1);
+            else showToast('Patient Journey Simulation Completed!');
+        }
+
+        function toggleAutoSimulation() {
+            const playBtn = document.getElementById('sim-play-btn');
+            if (isSimRunning) {
+                clearInterval(simTimer);
+                isSimRunning = false;
+                playBtn.textContent = '▶ Play Journey';
+            } else {
+                isSimRunning = true;
+                playBtn.textContent = '⏸ Pause Journey';
+                if (currentSimStep >= 8) currentSimStep = 0;
+                
+                simTimer = setInterval(() => {
+                    if (currentSimStep < 8) {
+                        jumpToSimStep(currentSimStep + 1);
+                    } else {
+                        clearInterval(simTimer);
+                        isSimRunning = false;
+                        playBtn.textContent = '▶ Play Journey';
+                    }
+                }, 3500);
+            }
+        }
+
+        function resetSimJourney() {
+            if (isSimRunning) toggleAutoSimulation();
+            jumpToSimStep(1);
+        }
+
+        // Contextual AI Actions Generator Modal
+        function runAIContextAction(actionName, targetName) {
+            const modal = document.getElementById('ai-modal');
+            document.getElementById('ai-modal-title').textContent = `⚡ AI Action: ${actionName}`;
+            document.getElementById('ai-modal-target').textContent = `Target: ${targetName}`;
+            const body = document.getElementById('ai-modal-body');
+
+            body.innerHTML = '⚡ <em>Processing with MedAI Neural Intelligence Engine...</em>';
+            modal.classList.add('active');
+
+            setTimeout(() => {
+                if (actionName === 'Summarize Patient History') {
+                    body.innerHTML = `
+                        <strong style="color:var(--accent-sky);">Executive Summary for ${targetName}:</strong><br>
+                        • <strong>Patient:</strong> 45-year-old male, smoker, history of hypertension (5 yrs).<br>
+                        • <strong>Symptoms:</strong> Chest pain for 3 days, cough, fever (38.2°C).<br>
+                        • <strong>Initial Vitals:</strong> BP 138/90, HR 82 bpm, SpO2 98%.<br>
+                        • <strong>Risk Score:</strong> 78/100 (High Cardiac Risk). Possible pneumonia co-infection.
+                    `;
+                } else if (actionName === 'Generate SOAP Notes') {
+                    body.innerHTML = `
+                        <strong style="color:var(--accent-emerald);">Auto-Drafted SOAP Note:</strong><br>
+                        • <strong>Subjective:</strong> Patient presents with substernal chest pressure, cough, and fever for 3 days.<br>
+                        • <strong>Objective:</strong> BP 138/90, Temp 38.2°C. WBC 12,500/μL, Platelets 1,20,000/μL.<br>
+                        • <strong>Assessment:</strong> Community Acquired Pneumonia + Essential Hypertension.<br>
+                        • <strong>Plan:</strong> Azithromycin 500mg OD, Paracetamol 650mg BD, Chest X-ray, monitor platelets.
+                    `;
+                } else if (actionName === 'Explain Blood Test') {
+                    body.innerHTML = `
+                        <strong style="color:var(--accent-teal);">Simple Language Explanation:</strong><br>
+                        • <strong>White Blood Cells (WBC 12,500):</strong> Slightly high. Indicates your immune system is actively fighting an infection.<br>
+                        • <strong>Platelets (1,20,000):</strong> Lower than normal. Common during bacterial/viral infections. Dr. Mehta is monitoring this carefully.
+                    `;
+                } else {
+                    body.innerHTML = `Generated custom AI insights for <strong>${targetName}</strong> under action <strong>${actionName}</strong>.`;
+                }
+            }, 500);
+        }
+
+        // RAG Query
+        function triggerRAGQuery(q) {
+            runAIContextAction('RAG Clinical Search', q);
+        }
+
+        function triggerMultiAgentConsult() {
+            runAIContextAction('Multi-Agent Specialist Panel', 'Suresh Kumar Case');
+        }
+
+        // DICOM Canvas Renderer with Heatmap
+        function initDICOMCanvas() {
+            const canvas = document.getElementById('dicom-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            
+            ctx.fillStyle = '#080d1a';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Ribcage & Lungs
+            ctx.fillStyle = '#1e293b';
+            ctx.beginPath();
+            ctx.ellipse(170, 150, 85, 110, 0, 0, 2 * Math.PI);
+            ctx.ellipse(410, 150, 85, 110, 0, 0, 2 * Math.PI);
+            ctx.fill();
+
+            // Spine
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 12;
+            ctx.beginPath();
+            ctx.moveTo(290, 10);
+            ctx.lineTo(290, 290);
+            ctx.stroke();
+
+            if (showHeatmap) {
+                const grad = ctx.createRadialGradient(170, 190, 10, 170, 190, 60);
+                grad.addColorStop(0, 'rgba(239, 68, 68, 0.85)');
+                grad.addColorStop(0.5, 'rgba(245, 158, 11, 0.5)');
+                grad.addColorStop(1, 'rgba(6, 182, 212, 0)');
+                
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.arc(170, 190, 60, 0, 2 * Math.PI);
+                ctx.fill();
+
+                ctx.strokeStyle = '#ef4444';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(110, 130, 120, 110);
+                
+                ctx.fillStyle = '#ef4444';
+                ctx.font = '12px Plus Jakarta Sans';
+                ctx.fillText('AI Finding: Lower Lobe Opacity (92%)', 110, 120);
+            }
+        }
+
+        function toggleCanvasHeatmap() {
+            showHeatmap = !showHeatmap;
+            initDICOMCanvas();
+            showToast(showHeatmap ? 'AI Heatmap Enabled' : 'Heatmap Overlay Hidden');
+        }
+
+        // Animated ECG Canvas
+        function startECGAnimation() {
+            const canvas = document.getElementById('ecg-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            let x = 0;
+
+            function draw() {
+                if (x >= canvas.width) {
+                    x = 0;
+                    ctx.fillStyle = '#000';
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                }
+
+                ctx.strokeStyle = '#10b981';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(x, 50);
+
+                let y = 50;
+                if (x % 60 > 25 && x % 60 < 35) y = 50 - Math.sin((x % 60 - 25) / 10 * Math.PI) * 35;
+                
+                x += 2;
+                ctx.lineTo(x, y);
+                ctx.stroke();
+
+                requestAnimationFrame(draw);
+            }
+            draw();
+        }
+
+        // Modals & Helpers
+        function toggleTenantDropdown(e) { e.stopPropagation(); document.getElementById('tenant-dropdown').classList.toggle('show'); }
+        function closeTenantDropdown() { document.getElementById('tenant-dropdown').classList.remove('show'); }
+        function toggleRoleDropdown(e) { e.stopPropagation(); document.getElementById('role-dropdown').classList.toggle('show'); }
+        function closeRoleDropdown() { document.getElementById('role-dropdown').classList.remove('show'); }
+        document.addEventListener('click', () => { closeTenantDropdown(); closeRoleDropdown(); });
+
+        function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+        function triggerTokenPrint(num, dept, doc) {
+            document.getElementById('token-ticket-num').textContent = num;
+            document.getElementById('token-ticket-dept').textContent = dept;
+            document.getElementById('token-ticket-doc').textContent = `Doctor: ${doc}`;
+            document.getElementById('token-modal').classList.add('active');
+        }
+
+        function showToast(msg) { alert(msg); }
+        function triggerPanicAlert(msg) { alert(`🚨 EMERGENCY PANIC ALERT TRIGGERED: ${msg}`); }
+        function toggleTheme() {
+            const current = document.documentElement.getAttribute('data-theme');
+            const target = current === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', target);
+            document.getElementById('theme-btn').textContent = target === 'dark' ? '🌙' : '☀️';
+        }
+
+        // Action Handlers
+        function openSureshCheckInModal() { showToast('Suresh Kumar registered & AI Symptom Assistant triggered!'); jumpToSimStep(1); }
+        function openSureshVitalsModal() { showToast('Vitals recorded: BP 138/90, Temp 38.2°C. AI Cardiac Risk 7/10!'); jumpToSimStep(2); }
+        function openSureshConsultation() { showToast('Dr. Mehta consultation opened for Suresh Kumar'); jumpToSimStep(3); }
+        function processLabSampleSuresh() { showToast('CBC Processed: Low Platelets 1,20,000/μL Panic Alert sent!'); jumpToSimStep(4); }
+        function verifyPharmacyRx() { document.getElementById('rx-status-text').textContent = 'VERIFIED & DISPENSED'; showToast('Prescription RX001 Verified & Dispensed!'); }
+        function processSureshPayment() { document.getElementById('bill-status-badge').textContent = 'PAID (UPI)'; showToast('UPI Payment ₹885 Received! Receipt Generated.'); }
+        function askPatientChatbot() {
+            const val = document.getElementById('pat-chat-input').value;
+            document.getElementById('pat-chat-output').innerHTML = `💡 <strong>MedAI Answer:</strong> Regarding "${val || 'platelets'}": Low platelets during infection are closely monitored. Continue your prescribed Azithromycin and rest.`;
+        }
+        function openNewHospitalModal() { document.getElementById('new-hospital-modal').classList.add('active'); }
+        function submitNewHospital() { closeModal('new-hospital-modal'); showToast('New Hospital Tenant Created Successfully!'); }
+    </script>
+</body>
+</html>

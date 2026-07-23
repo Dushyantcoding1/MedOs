@@ -1,0 +1,39 @@
+# Docker ignore file — prevents unnecessary files from being sent to Docker build context
+
+# Python cache
+__pycache__/
+*.py[cod]
+*.so
+*.egg-info/
+
+# Virtual environment — don't copy local venv into the image
+venv/
+.venv/
+env/
+
+# Local database files
+*.db
+*.sqlite3
+
+# Env files
+.env
+*.env
+
+# Test artifacts
+.pytest_cache/
+.coverage
+htmlcov/
+tests/
+
+# Logs
+*.log
+
+# IDE files
+.vscode/
+.idea/
+*.suo
+*.sw?
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,42 @@
+version: "3.8"
+
+services:
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: medai_backend_api
+    ports:
+      - "8000:8000"
+    env_file:
+      - ./backend/.env
+    environment:
+      # Override DB to point to the containerized postgres service
+      - DATABASE_URL=postgresql+asyncpg://medai_user:${POSTGRES_PASSWORD:-medai_pass}@db:5432/medai_db
+      - DEBUG=false
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: always
+
+  db:
+    image: postgres:15-alpine
+    container_name: medai_postgres_db
+    environment:
+      POSTGRES_USER: medai_user
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-medai_pass}
+      POSTGRES_DB: medai_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U medai_user -d medai_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    restart: always
+
+volumes:
+  postgres_data:
